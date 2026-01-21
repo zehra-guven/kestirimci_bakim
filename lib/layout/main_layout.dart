@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:kestirimci_bakim/pages/home_page.dart';
 import 'package:kestirimci_bakim/pages/machines_page.dart';
-import 'package:kestirimci_bakim/pages/profile_page.dart';
 import 'package:kestirimci_bakim/pages/maintenancePage.dart';
+import 'package:kestirimci_bakim/pages/profile_page.dart';
 
 class MainLayout extends StatefulWidget {
-  final String? pageRequest;
-  const MainLayout({super.key, this.pageRequest});
+  const MainLayout({super.key});
 
-  /// ---- ÖNEMLİ: goToTab METODU BURADA OLMALI ----
-  static void goToTab(BuildContext context, String tab) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => MainLayout(pageRequest: tab)),
-    );
+  static final GlobalKey<_MainLayoutState> navKey =
+      GlobalKey<_MainLayoutState>();
+
+  static void goToTab(int index) {
+    navKey.currentState?.changeTab(index);
   }
 
   @override
@@ -31,19 +29,8 @@ class _MainLayoutState extends State<MainLayout> {
     ProfilePage(),
   ];
 
-  @override
-  void initState() {
-    super.initState();
-
-    if (widget.pageRequest == "machines") {
-      _selectedIndex = 1;
-    } else if (widget.pageRequest == "maintenance") {
-      _selectedIndex = 2;
-    } else if (widget.pageRequest == "profile") {
-      _selectedIndex = 3;
-    } else {
-      _selectedIndex = 0;
-    }
+  void changeTab(int index) {
+    setState(() => _selectedIndex = index);
   }
 
   @override
@@ -51,17 +38,18 @@ class _MainLayoutState extends State<MainLayout> {
     return Scaffold(
       body: _pages[_selectedIndex],
       bottomNavigationBar: ConvexAppBar(
+        key: MainLayout.navKey,
         style: TabStyle.react,
         backgroundColor: const Color(0xFF0099FF),
         activeColor: Colors.white,
+        initialActiveIndex: _selectedIndex,
         items: const [
           TabItem(icon: Icons.dashboard, title: "Panel"),
           TabItem(icon: Icons.precision_manufacturing, title: "Makineler"),
           TabItem(icon: Icons.warning_amber_rounded, title: "Bakımlar"),
           TabItem(icon: Icons.person, title: "Profil"),
         ],
-        initialActiveIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        onTap: changeTab,
       ),
     );
   }

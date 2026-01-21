@@ -15,6 +15,8 @@ class _ProfilePageState extends State<ProfilePage> {
   final TextEditingController nameCtrl = TextEditingController();
   final TextEditingController emailCtrl = TextEditingController();
   final TextEditingController companyCtrl = TextEditingController();
+  final TextEditingController phoneCtrl = TextEditingController();
+
 
   @override
   void initState() {
@@ -28,6 +30,7 @@ class _ProfilePageState extends State<ProfilePage> {
     nameCtrl.text = prefs.getString("name") ?? "Zehra Güven";
     emailCtrl.text = prefs.getString("email") ?? "zehra@example.com";
     companyCtrl.text = prefs.getString("company") ?? "XYZ Asansör Teknolojileri";
+   phoneCtrl.text = prefs.getString("phone") ?? "5061725090";
   }
 
   Future<void> saveProfileData() async {
@@ -35,6 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
     await prefs.setString("name", nameCtrl.text);
     await prefs.setString("email", emailCtrl.text);
     await prefs.setString("company", companyCtrl.text);
+    await prefs.setString("phone", phoneCtrl.text);
   }
 
   @override
@@ -99,7 +103,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   _input(emailCtrl),
 
                   const SizedBox(height: 20),
-
+                  _label("Telefon"),
+                  _input(phoneCtrl), 
+const SizedBox(height: 20),
                   _label("Firma"),
                   _input(companyCtrl),
 
@@ -109,7 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(255, 20, 37, 160),
+                        backgroundColor: const Color.fromARGB(255, 152, 103, 29),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

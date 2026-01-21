@@ -2,7 +2,7 @@ class Warning {
   final String id;
   final String title;
   final String description;
-  final String machineId; //  HANGİ MAKİNE?
+  final String machineId; 
 
   Warning({
     required this.id,

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:kestirimci_bakim/layout/main_layout.dart';
+import 'package:kestirimci_bakim/models/machine.dart';
 import 'package:kestirimci_bakim/pages/machine_detail_page.dart';
+import 'package:kestirimci_bakim/services/machine_service.dart';
 import 'package:kestirimci_bakim/shapes/oval_bottom_clipper.dart';
 import 'package:kestirimci_bakim/widgets/machine_card.dart';
 import 'package:kestirimci_bakim/widgets/warning_card.dart';
-import 'package:kestirimci_bakim/data/machine_data.dart';
 import 'package:kestirimci_bakim/data/warning_data.dart';
 
 class HomePage extends StatelessWidget {
@@ -15,9 +16,9 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          // -----------------------------------------------------------
+          // =====================================================
           // HEADER
-          // -----------------------------------------------------------
+          // =====================================================
           SliverAppBar(
             expandedHeight: 260,
             pinned: true,
@@ -52,134 +53,166 @@ class HomePage extends StatelessWidget {
             ),
           ),
 
-          // -----------------------------------------------------------
-          // ANLIK ÇALIŞAN MAKİNELER
-          // -----------------------------------------------------------
-         SliverToBoxAdapter(
-  child: Padding(
-    padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        const Text(
-          "Anlık Çalışan Makineler",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        InkWell(
-  onTap: () {
-    MainLayout.goToTab(context, "machines");
-  },
-  child: Row(
-    children: const [
-      Text(
-        "Tümünü Göster",
-        style: TextStyle(
-          fontSize: 10,
-          color: Colors.blue,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      SizedBox(width: 4),
-      Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-        color: Colors.blue,
-      ),
-    ],
-  ),
-)
-
-      ],
-    ),
-  ),
-),
-
-          // -----------------------------------------------------------
-          // MAKİNE KARTLARI (MAX 2)
-          // -----------------------------------------------------------
-      SliverList(
-  delegate: SliverChildBuilderDelegate(
-    (context, index) {
-      final machine = machines[index];
-
-      return InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => MachineDetailPage(machine: machine),
-            ),
-          );
-        },
-        child: MachineCard(machine: machine),
-      );
-    },
-    childCount: machines.length,
-  ),
-),
-
-
-          // ==============================
-          // 📌 UYARILAR
-          // ==============================
+          // =====================================================
+          // ANLIK ÇALIŞAN MAKİNELER BAŞLIK
+          // =====================================================
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    "Uyarılar",
+                    "Anlık Çalışan Makineler",
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
+                  InkWell(
+                    onTap: () {
+                      MainLayout.goToTab(1);
 
-                 
+/*0 → Panel (Home)
+1 → Makineler
+2 → Bakımlar
+3 → Profil
+*/
+                    },
+                    child: Row(
+                      children: const [
+                        Text(
+                          "Tümünü Göster",
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.blue,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 16,
+                          color: Colors.blue,
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),//uyarılar başlığı ekledim
-SliverList(
-  delegate: SliverChildBuilderDelegate(
-    (context, index) {
-      final warning = warnings[index];
-      final machine = getMachineById(warning.machineId);
+          ),
 
-      if (machine == null) {
-        return const SizedBox.shrink();
-      }
+          // =====================================================
+          // ANLIK ÇALIŞAN MAKİNELER (JSON)
+          // =====================================================
+          SliverToBoxAdapter(
+            child: FutureBuilder<List<Machine>>(
+              future: MachineService.loadMachines(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
 
-      return WarningCard(
-        warning: warning,
-        machineName: machine.name,
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => MachineDetailPage(machine: machine),
+                if (snapshot.hasError) {
+                  return Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      "Hata: ${snapshot.error}",
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  );
+                }
+
+                final machines = snapshot.data!
+                    .take(2)
+                    .toList(); // max 2 makine
+
+                return Column(
+                  children: machines.map((machine) {
+                    return InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                MachineDetailPage(machine: machine),
+                          ),
+                        );
+                      },
+                      child: MachineCard(machine: machine),
+                    );
+                  }).toList(),
+                );
+              },
             ),
-          );
-        },
-      );
-    },
-    childCount: warnings.length,
-  ),
-),
+          ),
 
-//uyarılar başlığı altına uyarı kartlarını koydum
-          
+          // =====================================================
+          // UYARILAR BAŞLIK
+          // =====================================================
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text(
+                "Uyarılar",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+
+          // =====================================================
+          // UYARILAR LİSTESİ
+          // =====================================================
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final warning = warnings[index];
+
+                return FutureBuilder<List<Machine>>(
+                  future: MachineService.loadMachines(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final machine = snapshot.data!
+                        .firstWhere(
+                          (m) => m.id == warning.machineId,
+                          orElse: () => snapshot.data!.first,
+                        );
+
+                    return WarningCard(
+                      warning: warning,
+                      machineName: machine.name,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                MachineDetailPage(machine: machine),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+              childCount: warnings.length,
+            ),
+          ),
+
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 40),
+          ),
         ],
       ),
     );
-
-          
   }
 }
-
-// anasayfada aşşağı doğru kaydırınca yukarıdakı oval yapı bozuluyor zeynooo
-//profilde bilgileri girince bilgi kaydedilmiyor

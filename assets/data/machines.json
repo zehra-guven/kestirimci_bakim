@@ -1,0 +1,27 @@
+
+
+  [
+  {
+    "id": "M14860",
+    "name": "CNC Torna 01",
+    "status": "Normal",
+    "health": 90,
+    "temp": 35.4,
+    "speed": 1551,
+    "spindleLoad": 43,
+    "vibration": 0,
+    "imagePath": "assets/images/cnc_01.png"
+  },
+  {
+    "id": "L47181",
+    "name": "CNC Torna 02",
+    "status": "Normal",
+    "health": 88,
+    "temp": 35.6,
+    "speed": 1408,
+    "spindleLoad": 46,
+    "vibration": 3,
+    "imagePath": "assets/images/cnc_02.png"
+  }
+]
+
